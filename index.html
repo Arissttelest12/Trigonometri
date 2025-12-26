@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Trigonometri Interaktif</title>
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Comic+Neue:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background bintang -->
+    <div class="stars-bg" id="starsBg"></div>
+    <style>
+        /* Reset dan font */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        /* Palet pastel ceria, tanpa gradasi dan warna gelap */
+        :root{
+            --bg: #5083b7; /* sangat terang biru pastel */
+            --card: #f1f1f1; /* kartu putih lembut */
+            --accent-blue: #60a3da; /* pastel biru */
+            --accent-pink: #ffdd46; /* pastel pink */
+            --accent-mint: #CFFFE2; /* pastel mint */
+            --accent-lavender: #EAD9FF; /* pastel lavender */
+            --success: #0ccc29; /* hijau lembut */
+            --warning: #FFD9A8; /* oranye lembut */
+            --danger: #fbbb0c; /* merah lembut untuk kesalahan */
+            --muted-text: #405463; /* teks lembut tapi terbaca */
+            --soft-border: rgba(64,84,99,0.08);
+        }
+
+        body{
+            background: var(--bg);
+            color: var(--muted-text);
+            min-height: 100vh;
+            display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;overflow-x:hidden;
+        }
+
+        .stars-bg{ position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:-1; }
+        .star{ position:absolute; background-color: rgba(255,230,170,0.9); border-radius:50%; animation: twinkle 5s infinite alternate; }
+        @keyframes twinkle{ 0%{opacity:0.25} 100%{opacity:0.85} }
+
+        .container{ width:100%; max-width:900px; background:var(--card); border-radius:20px; padding:30px; box-shadow:0 12px 30px rgba(162,178,194,0.18); border:1px solid var(--soft-border); position:relative; overflow:hidden; }
+
+        /* Modal input nama */
+        .modal{ position:fixed; inset:0; background: rgba(37, 63, 79, 0.9); display:flex; align-items:center; justify-content:center; z-index:1000; }
+
+        .modal-content{ background: var(--accent-blue); padding:30px; border-radius:16px; width:90%; max-width:480px; text-align:center; animation: fadeIn 0.45s ease-out; box-shadow:0 10px 25px rgba(138,151,173,0.12); }
+        @keyframes fadeIn{ from{opacity:0; transform:translateY(-12px)} to{opacity:1; transform:none} }
+
+        .modal h2{ margin-bottom:16px; color:var(--muted-text); font-size:24px; }
+        .modal input{ width:100%; padding:12px 14px; margin-bottom:18px; border:none; border-radius:10px; background:#e1e2a1; color:var(--muted-text); font-size:16px; text-align:center; box-shadow:inset 0 1px 0 rgba(0,0,0,0.02); }
+        .modal input:focus{ outline:2px solid var(--accent-blue); }
+
+        .btn{ background:var(--accent-blue); color:var(--muted-text); border:none; padding:12px 30px; border-radius:40px; font-size:16px; font-weight:700; cursor:pointer; transition:transform .18s ease, box-shadow .18s ease, background .18s ease; display:inline-flex; align-items:center; gap:10px; }
+        .btn:hover{ transform:translateY(-3px); box-shadow:0 8px 20px rgba(168,216,255,0.35); background:var(--success); }
+        .btn:active{ transform:translateY(0); }
+
+        .start-screen{ text-align:center; padding:36px 20px; animation: fadeIn 0.6s ease-out; }
+        .title{ font-size:48px; margin-bottom:12px; color:var(--muted-text); font-weight:800; }
+        .subtitle{ font-size:18px; margin-bottom:20px; color:#6b7f8f; }
+
+        .info-box{ background:#FBFDFF; border-radius:12px; padding:18px; margin:18px auto 30px; text-align:left; border:1px solid var(--soft-border); }
+        .info-box h3{ color:var(--muted-text); margin-bottom:10px; font-size:18px; }
+        .info-box li{ margin-bottom:10px; padding-left:26px; position:relative; color:#60798a }
+        .info-box li i{ position:absolute; left:0; top:2px; color:var(--accent-blue); }
+
+        .player-info{ margin-bottom:18px; font-size:18px; color:var(--muted-text); }
+
+        .quiz-screen{ display:none; }
+        .quiz-header{ display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+        .question-counter{ background:var(--accent-blue); padding:8px 18px; border-radius:999px; font-weight:700; font-size:15px; color:var(--muted-text); }
+
+        .timer-container{ width:100%; height:12px; background:#F1F8FF; border-radius:6px; margin-bottom:20px; overflow:hidden; }
+        .timer-bar{ height:100%; width:100%; background:var(--accent-blue); border-radius:6px; transition:width .1s linear; }
+
+        .question{ font-size:24px; margin:18px 0 28px; text-align:center; line-height:1.4; color:var(--muted-text); }
+        .options{ display:flex; flex-direction:column; gap:12px; margin-bottom:20px; }
+
+        .option{ background:#FFFFFF; border:3px solid rgba(64,84,99,0.16); border-radius:40px; padding:16px 24px 16px 110px; font-size:18px; cursor:pointer; transition:transform .18s ease, background .18s ease; display:flex; align-items:center; position:relative; }
+        .option:hover{ transform:translateY(-3px); background:var(--success); }
+        .option.selected{ background:var(--success); border-color:rgba(47,63,78,0.35); }
+
+        .option-label{ position:absolute; left:14px; top:50%; transform:translate(0, -50%); display:flex; align-items:center; justify-content:center; width:56px; height:56px; background:var(--accent-blue); border-radius:50%; margin-right:16px; font-weight:700; color:#ffffff; box-shadow:0 6px 18px rgba(47,63,78,0.08); border:3px solid rgba(47,63,78,0.35); z-index:3; transition: transform 1s ease; }
+        .option-text{ flex-grow:1; position:relative; z-index:2; color:var(--muted-text); font-weight:600; font-size:18px; }
+
+        /* ensure good contrast when hovered/selected */
+        .option:hover .option-text,
+        .option.selected .option-text,
+        .option.correct .option-text { color:#083344; }
+
+        /* slide label to the right when option is selected */
+        .option.selected .option-label { transform: translate(60px, -50%); }
+
+        .option-result{ position:absolute; right:18px; font-size:20px; opacity:0; transform:scale(0); transition:all .28s ease; }
+        .option.correct .option-result{ opacity:1; transform:scale(1); color:var(--success); }
+        .option.incorrect .option-result{ opacity:1; transform:scale(1); color:var(--danger); }
+
+        .feedback-screen{ display:none; text-align:center; padding:30px 16px; animation:fadeIn .6s ease-out; }
+        .feedback-icon{ font-size:64px; margin-bottom:18px; }
+        .correct-icon{ color:var(--success); animation:bounce .8s ease-out; }
+        .incorrect-icon{ color:var(--danger); animation:shake .5s ease-out; }
+        @keyframes bounce{ 0%,20%,50%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-16px)} 60%{transform:translateY(-8px)} }
+        @keyframes shake{ 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-6px)} 40%,80%{transform:translateX(6px)} }
+
+        .feedback-title{ font-size:28px; margin-bottom:8px; color:var(--muted-text); }
+        .feedback-message{ font-size:16px; margin-bottom:18px; color:#5b6f7f }
+
+        .correct-answer{ background:#FBFFFA; border-radius:12px; padding:14px; margin-bottom:18px; font-size:16px; border-left:5px solid var(--accent-blue); }
+        .next-btn{ margin-top:6px; }
+
+        .result-screen{ display:none; text-align:center; padding:30px 16px; animation:fadeIn .6s ease-out; }
+        .result-title{ font-size:36px; margin-bottom:12px; color:var(--muted-text); }
+
+        .score-container{ font-size:96px; font-weight:800; margin:18px 0; color:var(--accent-blue); animation:pulse 2s infinite; }
+        @keyframes pulse{ 0%{transform:scale(1)} 50%{transform:scale(1.05)} 100%{transform:scale(1)} }
+
+        .score-text{ font-size:18px; margin-bottom:12px; }
+
+        .wrong-answers{ background:#FBFDFF; border-radius:12px; padding:16px; margin-bottom:18px; text-align:left; max-height:300px; overflow-y:auto; border:1px solid var(--soft-border); }
+        .wrong-answers h3{ color:var(--accent-blue); margin-bottom:12px; font-size:18px; }
+        .wrong-answer-item{ padding:12px; border-bottom:1px solid rgba(64,84,99,0.04); }
+        .wrong-answer-item:last-child{ border-bottom:none; }
+        .wrong-question{ font-weight:700; margin-bottom:6px; }
+        .wrong-user-answer{ color:var(--danger); }
+        .wrong-correct-answer{ color:var(--success); }
+
+        .result-message{ font-size:16px; margin-bottom:12px; color:#6b7f8f; }
+        .actions{ display:flex; justify-content:center; gap:12px; flex-wrap:wrap; }
+        .btn-restart{ background:var(--accent-blue); }
+        .btn-review{ background:var(--warning); }
+
+        .audio-control{ position:fixed; bottom:18px; right:18px; background:var(--accent-blue); width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:100; box-shadow:0 6px 18px rgba(138,151,173,0.08); transition:transform .2s ease; }
+        .audio-control:hover{ transform:scale(1.06); }
+        .audio-control i{ font-size:22px; color:var(--muted-text); }
+
+        /* Responsive */
+        @media (max-width:768px){ .container{ padding:18px } .title{ font-size:34px } .question{ font-size:20px } .option{ padding:12px; font-size:16px } .score-container{ font-size:72px } .actions{ flex-direction:column; align-items:center } }
+        @media (max-width:480px){ .title{ font-size:24px } .question{ font-size:18px } .option{ padding:10px; font-size:15px } .score-container{ font-size:56px } }
+    </style>
+    <!-- Modal input nama -->
+    <div class="modal" id="nameModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-user-circle"></i> Masukkan Nama Anda</h2>
+            <input type="text" id="playerName" placeholder="Nama pemain..." maxlength="20">
+            <button class="btn" id="startGameBtn">
+                <i class="fas fa-play"></i> Mulai Kuis
+            </button>
+        </div>
+    </div>
+    
+    <!-- Kontrol audio -->
+    <div class="audio-control" id="audioControl">
+        <i class="fas fa-volume-up"></i>
+    </div>
+    
+    <!-- Kontainer utama -->
+    <div class="container">
+        <!-- Layar awal -->
+        <div class="start-screen" id="startScreen">
+            <h1 class="title">Kuis Trigonometri</h1>
+            <div class="subtitle">Uji pengetahuan trigonometri dasar Anda!</div>
+            
+            <div class="info-box">
+                <h3><i class="fas fa-info-circle"></i> Panduan Kuis</h3>
+                <ul>
+                    <li><i class="fas fa-clock"></i> Setiap soal memiliki waktu 5 detik</li>
+                    <li><i class="fas fa-random"></i> Soal diacak dan hanya 5 dari 8 soal yang ditampilkan</li>
+                    <li><i class="fas fa-check-circle"></i> Pilih jawaban yang benar dari pilihan yang tersedia</li>
+                  
+                    <li><i class="fas fa-star"></i> Dapatkan skor tertinggi dengan menjawab dengan cepat dan benar</li>
+                </ul>
+            </div>
+            
+            <div class="player-info" id="playerInfo">
+                Halo, <span id="displayName">Pemain</span>! Siap untuk memulai?
+            </div>
+            
+            <button class="btn" id="startQuizBtn">
+                <i class="fas fa-rocket"></i> Mulai Kuis
+            </button>
+        </div>
+        
+        <!-- Layar kuis -->
+        <div class="quiz-screen" id="quizScreen">
+            <div class="quiz-header">
+                <div class="question-counter" id="questionCounter">Soal 1/5</div>
+                <div class="player-display" id="quizPlayerName">Pemain</div>
+            </div>
+            
+            <div class="timer-container">
+                <div class="timer-bar" id="timerBar"></div>
+            </div>
+            
+            <div class="question" id="questionText">
+                Memuat pertanyaan...
+            </div>
+            
+            <div class="options" id="optionsContainer">
+                <!-- Opsi akan dimasukkan melalui JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Layar feedback -->
+        <div class="feedback-screen" id="feedbackScreen">
+            <div class="feedback-icon" id="feedbackIcon">
+                <i class="fas fa-smile-beam"></i>
+            </div>
+            
+            <h2 class="feedback-title" id="feedbackTitle">Jawaban Anda Benar!</h2>
+            
+            <div class="feedback-message" id="feedbackMessage">
+                Anda menjawab dengan benar dan masih memiliki waktu tersisa.
+            </div>
+            
+            <div class="correct-answer" id="correctAnswerContainer">
+                Jawaban yang benar: <strong id="correctAnswerText">Sin</strong>
+            </div>
+            
+            <button class="btn next-btn" id="nextQuestionBtn">
+                <i class="fas fa-arrow-right"></i> Soal Berikutnya
+            </button>
+        </div>
+        
+        <!-- Layar hasil -->
+        <div class="result-screen" id="resultScreen">
+            <h1 class="result-title">Hasil Kuis</h1>
+            
+            <div class="result-message" id="resultMessage">Kamu menjawab dengan baik!</div>
+            
+            <div class="score-container" id="scoreDisplay">3/5</div>
+            
+            <div class="score-text" id="scoreText">Skor Anda: 3 dari 5 soal</div>
+            
+            <div class="wrong-answers" id="wrongAnswersContainer">
+                <h3><i class="fas fa-times-circle"></i> Jawaban yang Salah</h3>
+                <!-- Daftar jawaban salah akan dimasukkan melalui JavaScript -->
+            </div>
+            
+            <div class="actions">
+                <button class="btn btn-restart" id="restartBtn">
+                    <i class="fas fa-redo"></i> Main Lagi
+                </button>
+                <button class="btn btn-review" id="reviewBtn">
+                    <i class="fas fa-list-check"></i> keluar game
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bgm" loop>
+        <!-- Musik latar akan dimuat melalui JavaScript -->
+        <source src="bgm.mp3" type="audio/mpeg">
+    </audio>
+    <script>
+                // Data kuis lengkap (8 soal)
+      
+
+        // Variabel global
+        let currentQuizData = []; // Akan berisi 5 soal yang dipilih secara acak
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let playerName = "Pemain";
+        let timer;
+        let timeLeft = 5;
+        let userAnswers = [];
+        let bgmPlaying = false;
+        const bgm = document.getElementById('bgm');
+        const audioControl = document.getElementById('audioControl');
+
+        // Elemen DOM
+        const nameModal = document.getElementById('nameModal');
+        const playerNameInput = document.getElementById('playerName');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const feedbackScreen = document.getElementById('feedbackScreen');
+        const resultScreen = document.getElementById('resultScreen');
+        const displayName = document.getElementById('displayName');
+        const quizPlayerName = document.getElementById('quizPlayerName');
+        const questionCounter = document.getElementById('questionCounter');
+        const timerBar = document.getElementById('timerBar');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const feedbackIcon = document.getElementById('feedbackIcon');
+        const feedbackTitle = document.getElementById('feedbackTitle');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const correctAnswerContainer = document.getElementById('correctAnswerContainer');
+        const correctAnswerText = document.getElementById('correctAnswerText');
+        const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+        const resultMessage = document.getElementById('resultMessage');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const scoreText = document.getElementById('scoreText');
+        const wrongAnswersContainer = document.getElementById('wrongAnswersContainer');
+        const restartBtn = document.getElementById('restartBtn');
+        const reviewBtn = document.getElementById('reviewBtn');
+        const startQuizBtn = document.getElementById('startQuizBtn');
+        const starsBg = document.getElementById('starsBg');
+
+        // Fungsi untuk memilih 5 soal secara acak dari 8 soal
+        function getRandomQuestions() {
+            // Buat salinan dari fullQuizData agar tidak mengubah data asli
+            const shuffled = [...fullQuizData].sort(() => Math.random() - 0.5);
+            // Ambil 5 soal pertama dari array yang sudah diacak
+            return shuffled.slice(0, 5);
+        }
+
+        // Buat latar belakang bintang
+        function createStars() {
+            const starCount = 100;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // Ukuran acak
+                const size = Math.random() * 3 + 1;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                // Posisi acak
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                // Animasi dengan delay acak
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                
+                starsBg.appendChild(star);
+            }
+        }
+
+        // Fungsi untuk memulai timer
+        function startTimer() {
+            timeLeft = 5;
+            timerBar.style.width = '100%';
+            timerBar.style.backgroundColor = '#FFD6E8';
+            
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft -= 0.1;
+                timerBar.style.width = `${(timeLeft / 5) * 100}%`;
+                
+                // Ubah warna timer berdasarkan waktu tersisa
+                if (timeLeft <= 1) {
+                    timerBar.style.backgroundColor = '#FFD6E8';
+                } else if (timeLeft <= 2.5) {
+                    timerBar.style.backgroundColor = '#FFD9A8';
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    timeUp();
+                }
+            }, 100);
+        }
+
+        // Fungsi ketika waktu habis
+        function timeUp() {
+            // Tandai bahwa tidak ada jawaban yang dipilih
+            const currentQuestion = currentQuizData[currentQuestionIndex];
+            const correctAnswer = currentQuestion.options[currentQuestion.answer];
+            
+            // Simpan jawaban pengguna (tidak ada jawaban)
+            userAnswers.push({
+                question: currentQuestion.question,
+                userAnswer: null,
+                correctAnswer: correctAnswer,
+                isCorrect: false,
+                timeUp: true
+            });
+            
+            // Tampilkan feedback
+            showFeedback(false, null, correctAnswer);
+        }
+
+        // Fungsi untuk memulai kuis
+        function startQuiz() {
+            // Pilih 5 soal secara acak
+            currentQuizData = getRandomQuestions();
+            
+            // Reset variabel
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            
+            // Sembunyikan layar awal, tampilkan layar kuis
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            
+            // Mulai musik jika belum diputar
+            if (!bgmPlaying) {
+                bgm.play().then(() => {
+                    bgmPlaying = true;
+                    audioControl.innerHTML = '<i class="fas fa-volume-up"></i>';
+                }).catch(e => {
+                    console.log("Autoplay diblokir oleh browser:", e);
+                });
+            }
+            
+            // Tampilkan soal pertama
+            loadQuestion();
+        }
+
+        // Fungsi untuk memuat soal
+        function loadQuestion() {
+            const currentQuestion = currentQuizData[currentQuestionIndex];
+            
+            // Update counter
+            questionCounter.textContent = `Soal ${currentQuestionIndex + 1}/${currentQuizData.length}`;
+            
+            // Set pertanyaan
+            questionText.textContent = currentQuestion.question;
+            
+            // Reset opsi
+            optionsContainer.innerHTML = '';
+            
+            // Buat opsi
+            const optionLabels = ['A', 'B', 'C'];
+            currentQuestion.options.forEach((option, index) => {
+                const optionElement = document.createElement('div');
+                optionElement.classList.add('option');
+                optionElement.dataset.index = index;
+                
+                optionElement.innerHTML = `
+                    <div class="option-label"><i class="fas fa-chevron-right"></i></div>
+                    <div class="option-text">${option}</div>
+                    <div class="option-result">
+                        ${index === currentQuestion.answer ? '<i class="fas fa-check-circle"></i>' : '<i class="fas fa-times-circle"></i>'}
+                    </div>
+                `;
+                
+                // Tambahkan event listener untuk pilihan (kirim elemen juga)
+                optionElement.addEventListener('click', () => selectOption(index, optionElement));
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Mulai timer
+            startTimer();
+        }
+
+        // Fungsi untuk memilih opsi
+        function selectOption(selectedIndex, optionElement) {
+            clearInterval(timer);
+
+            // disable klik lebih lanjut pada opsi
+            optionsContainer.querySelectorAll('.option').forEach(o => o.style.pointerEvents = 'none');
+
+            const currentQuestion = currentQuizData[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQuestion.answer;
+            const correctAnswer = currentQuestion.options[currentQuestion.answer];
+            const userAnswer = currentQuestion.options[selectedIndex];
+
+            // Hapus kelas state sebelumnya
+            optionsContainer.querySelectorAll('.option').forEach(o => o.classList.remove('selected','correct','incorrect'));
+
+            // Tandai pilihan yang diklik
+            optionElement.classList.add('selected');
+            if (isCorrect) optionElement.classList.add('correct'); else optionElement.classList.add('incorrect');
+
+            // Tandai pilihan benar juga (visual)
+            const correctEl = optionsContainer.querySelector(`.option[data-index='${currentQuestion.answer}']`);
+            if (correctEl) correctEl.classList.add('correct');
+
+            // Simpan jawaban pengguna
+            userAnswers.push({
+                question: currentQuestion.question,
+                userAnswer: userAnswer,
+                correctAnswer: correctAnswer,
+                isCorrect: isCorrect,
+                timeUp: false
+            });
+
+            // Tampilkan feedback
+            showFeedback(isCorrect, userAnswer, correctAnswer);
+        }
+
+        // Fungsi untuk menampilkan feedback
+        function showFeedback(isCorrect, userAnswer, correctAnswer) {
+            // Sembunyikan layar kuis, tampilkan layar feedback
+            quizScreen.style.display = 'none';
+            feedbackScreen.style.display = 'block';
+            
+            // Set feedback berdasarkan benar/salah
+            if (isCorrect) {
+                score++;
+                feedbackIcon.innerHTML = '<i class="fas fa-smile-beam"></i>';
+                feedbackIcon.className = 'feedback-icon correct-icon';
+                feedbackTitle.textContent = 'Jawaban Anda Benar!';
+                feedbackMessage.textContent = 'Selamat! Anda menjawab dengan benar.';
+                correctAnswerContainer.style.display = 'none';
+            } else {
+                feedbackIcon.innerHTML = '<i class="fas fa-frown"></i>';
+                feedbackIcon.className = 'feedback-icon incorrect-icon';
+                feedbackTitle.textContent = userAnswer ? 'Jawaban Anda Salah!' : 'Waktu Habis!';
+                feedbackMessage.textContent = userAnswer 
+                    ? 'Sayang sekali, jawaban Anda tidak tepat.' 
+                    : 'Waktu untuk menjawab telah habis.';
+                
+                // Tampilkan jawaban yang benar
+                correctAnswerContainer.style.display = 'block';
+                correctAnswerText.textContent = correctAnswer;
+            }
+        }
+
+        // Fungsi untuk menampilkan hasil
+        function showResults() {
+            // Sembunyikan layar feedback, tampilkan layar hasil
+            feedbackScreen.style.display = 'none';
+            resultScreen.style.display = 'block';
+            
+            // Hitung persentase
+            const percentage = Math.round((score / currentQuizData.length) * 100);
+            
+            // Set pesan hasil berdasarkan skor
+            let message = '';
+            if (percentage >= 80) {
+                message = 'Luar biasa! Pengetahuan trigonometri Anda sangat baik.';
+            } else if (percentage >= 60) {
+                message = 'Bagus! Anda memiliki pemahaman trigonometri yang cukup baik.';
+            } else if (percentage >= 40) {
+                message = 'Cukup baik, tapi masih ada ruang untuk perbaikan.';
+            } else {
+                message = 'Yuk, pelajari lagi trigonometri dan coba lagi!';
+            }
+            
+            resultMessage.textContent = message;
+            scoreDisplay.textContent = `${score}/${currentQuizData.length}`;
+            scoreText.textContent = `Skor Anda: ${score} dari ${currentQuizData.length} soal`;
+            
+            // Tampilkan jawaban yang salah
+            const wrongAnswers = userAnswers.filter(answer => !answer.isCorrect);
+            if (wrongAnswers.length > 0) {
+                wrongAnswersContainer.innerHTML = `
+                    <h3><i class="fas fa-times-circle"></i> Jawaban yang Salah (${wrongAnswers.length})</h3>
+                `;
+                
+                wrongAnswers.forEach((answer, index) => {
+                    const wrongAnswerItem = document.createElement('div');
+                    wrongAnswerItem.className = 'wrong-answer-item';
+                    
+                    let userAnswerDisplay = answer.timeUp ? 
+                        '<span class="wrong-user-answer"><i class="fas fa-clock"></i> Waktu habis</span>' : 
+                        `<span class="wrong-user-answer">${answer.userAnswer}</span>`;
+                    
+                    wrongAnswerItem.innerHTML = `
+                        <div class="wrong-question">${index + 1}. ${answer.question}</div>
+                        <div>Jawaban Anda: ${userAnswerDisplay}</div>
+                        <div>Jawaban Benar: <span class="wrong-correct-answer">${answer.correctAnswer}</span></div>
+                    `;
+                    
+                    wrongAnswersContainer.appendChild(wrongAnswerItem);
+                });
+            } else {
+                wrongAnswersContainer.innerHTML = `
+                    <h3><i class="fas fa-check-circle"></i> Semua Jawaban Benar!</h3>
+                    <p>Anda menjawab semua soal dengan benar. Luar biasa!</p>
+                `;
+            }
+        }
+
+        // Event Listeners
+        startGameBtn.addEventListener('click', () => {
+            const name = playerNameInput.value.trim();
+            if (name) {
+                playerName = name;
+                displayName.textContent = name;
+                quizPlayerName.textContent = name;
+                nameModal.style.display = 'none';
+                startScreen.style.display = 'block';
+            } else {
+                alert('Silakan masukkan nama Anda terlebih dahulu.');
+            }
+        });
+
+        startQuizBtn.addEventListener('click', startQuiz);
+
+        nextQuestionBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < currentQuizData.length) {
+                feedbackScreen.style.display = 'none';
+                quizScreen.style.display = 'block';
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        restartBtn.addEventListener('click', () => {
+            // Pilih 5 soal baru secara acak
+            currentQuizData = getRandomQuestions();
+            
+            // Reset variabel
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers = [];
+            
+            // Kembali ke layar kuis
+            resultScreen.style.display = 'none';
+            quizScreen.style.display = 'block';
+            loadQuestion();
+        });
+
+        reviewBtn.addEventListener('click', () => {
+            // Coba menutup jendela — browser biasanya hanya mengizinkan ini
+            // jika halaman dibuka oleh script. Berikan fallback informatif.
+            try {
+                window.close();
+
+                setTimeout(() => {
+                    // beberapa browser memblokir langsung; coba trik buka self lalu close
+                    window.open('', '_self');
+                    window.close();
+
+                    // Jika masih belum tertutup, tunjukkan pesan terima kasih dan instruksi
+                    if (!window.closed) {
+                        const container = document.querySelector('.container');
+                        if (container) {
+                            container.innerHTML = `
+                                <div style="padding:40px;text-align:center;color:#083344;font-size:18px;">
+                                    Terima kasih sudah bermain!<br>Jika jendela tidak tertutup otomatis, silakan tutup tab ini secara manual.
+                                </div>
+                            `;
+                        }
+                    }
+                }, 200);
+            } catch (e) {
+                const container = document.querySelector('.container');
+                if (container) {
+                    container.innerHTML = `
+                        <div style="padding:40px;text-align:center;color:#083344;font-size:18px;">
+                            Terima kasih sudah bermain!<br>Silakan tutup tab ini secara manual.
+                        </div>
+                    `;
+                }
+            }
+        });
+
+        // Kontrol audio
+        audioControl.addEventListener('click', () => {
+            if (bgmPlaying) {
+                bgm.pause();
+                bgmPlaying = false;
+                audioControl.innerHTML = '<i class="fas fa-volume-mute"></i>';
+            } else {
+                bgm.play();
+                bgmPlaying = true;
+                audioControl.innerHTML = '<i class="fas fa-volume-up"></i>';
+            }
+        });
+
+        // Auto-focus pada input nama saat modal muncul
+        playerNameInput.focus();
+        playerNameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                startGameBtn.click();
+            }
+        });
+
+        // Inisialisasi
+        window.addEventListener('DOMContentLoaded', () => {
+            createStars();
+            
+            // Tampilkan modal nama saat halaman dimuat
+            nameModal.style.display = 'flex';
+        });
+
+    </script>
+    <script>
+          const fullQuizData = [
+            {
+                question: "Sisi yang paling panjang pada segitiga siku siku disebut sisi...",
+                options: ["Depan", "Samping", "Miring"],
+                answer: 2
+            },
+            {
+                question: "Perbandingan sisi depan dibagi sisi miring disebut...",
+                options: ["Sinus", "Cosinus", "Tangen"],
+                answer: 0
+            },
+            {
+                question: "Perbandingan sisi samping dibagi sisi miring disebut...",
+                options: ["Sinus", "Cosinus", "Tangen"],
+                answer: 1
+            },
+            {
+                question: "Perbandingan sisi depan dibagi sisi samping disebut...",
+                options: ["Sinus", "Cosinus", "Tangen"],
+                answer: 2
+            },
+            {
+                question: "Berapakah nilai dari tangen empat puluh lima?",
+                options: ["Nol", "Satu", "Dua"],
+                answer: 1
+            },
+            {
+                question: "Berapakah nilai dari sinus sembilan puluh?",
+                options: ["Satu", "Nol", "Sepuluh"],
+                answer: 0
+            },
+            {
+                question: "Berapakah nilai dari cosinus nol?",
+                options: ["Nol", "Dua", "Satu"],
+                answer: 2
+            },
+            {
+                question: "Jika sisi depan panjangnya lima dan sisi samping panjangnya lima maka nilai tangennya adalah...",
+                options: ["Lima", "Satu", "Nol"],
+                answer: 1
+            }
+        ];
+    </script>
+    
+</body>
+</html>
