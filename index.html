@@ -168,7 +168,7 @@
             <div class="info-box">
                 <h3><i class="fas fa-info-circle"></i> Panduan Kuis</h3>
                 <ul>
-                    <li><i class="fas fa-clock"></i> Setiap soal memiliki waktu 5 detik</li>
+                   <li><i class="fas fa-clock"></i> Setiap soal memiliki waktu 15 detik</li>
                     <li><i class="fas fa-random"></i> Soal diacak dan hanya 5 dari 8 soal yang ditampilkan</li>
                     <li><i class="fas fa-check-circle"></i> Pilih jawaban yang benar dari pilihan yang tersedia</li>
                   
@@ -266,7 +266,7 @@
         let score = 0;
         let playerName = "Pemain";
         let timer;
-        let timeLeft = 5;
+        let timeLeft = 15;
         let userAnswers = [];
         let bgmPlaying = false;
         const bgm = document.getElementById('bgm');
@@ -335,19 +335,19 @@
 
         // Fungsi untuk memulai timer
         function startTimer() {
-            timeLeft = 5;
+            timeLeft = 15; // <-- Diubah dari 5 ke 15
             timerBar.style.width = '100%';
-            timerBar.style.backgroundColor = '#FFD6E8';
+            timerBar.style.backgroundColor = '#60a3da';
             
             clearInterval(timer);
             timer = setInterval(() => {
                 timeLeft -= 0.1;
-                timerBar.style.width = `${(timeLeft / 5) * 100}%`;
+                timerBar.style.width = `${(timeLeft / 15) * 100}%`; // <-- Diubah dari 5 ke 15
                 
                 // Ubah warna timer berdasarkan waktu tersisa
-                if (timeLeft <= 1) {
+                if (timeLeft <= 3) { // <-- Bisa disesuaikan proporsional
                     timerBar.style.backgroundColor = '#FFD6E8';
-                } else if (timeLeft <= 2.5) {
+                } else if (timeLeft <= 7.5) { // <-- Bisa disesuaikan proporsional
                     timerBar.style.backgroundColor = '#FFD9A8';
                 }
                 
